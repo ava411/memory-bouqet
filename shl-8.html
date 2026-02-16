@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Bouquet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #f5f1e8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 20px 40px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #5a3e36;
+            margin-bottom: 5px;
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #8b6f5c;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .bouquet-container {
+            position: relative;
+            width: 500px;
+            height: 600px;
+            margin: 0 auto;
+        }
+
+        .flower, .leaf {
+            position: absolute;
+            transition: transform 0.3s ease;
+        }
+
+        .flower {
+            cursor: pointer;
+        }
+
+        /* Scale effect only for flowers with memories */
+        .flower[data-has-memory="true"]:hover {
+            transform: scale(1.1);
+            z-index: 100 !important;
+        }
+
+        .flower img, .leaf img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .leaf {
+            pointer-events: none;
+        }
+
+        .memory-label {
+            position: absolute;
+            background: white;
+            border: 2px solid #333;
+            padding: 15px 20px;
+            border-radius: 8px;
+            min-width: 260px;
+            max-width: 340px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 200;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transform: translateY(10px);
+        }
+
+        .flower:hover .memory-label {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .memory-label .date {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 5px;
+            font-style: italic;
+        }
+
+        .memory-label .memory-text {
+            font-size: 1em;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        /* --- THE STEM & BRANCH STRUCTURE --- */
+        /* Main Central Stem - properly shaped and connected */
+        .stem-main { width: 60px; height: 200px; left: 220px; top: 410px; z-index: 1; transform: rotate(1deg); opacity: 0.95; }
+        .stem-shadow { width: 45px; height: 180px; left: 235px; top: 420px; z-index: 0; transform: rotate(-3deg); opacity: 0.6; filter: blur(2px); }
+        
+        /* Upward Branches connecting to the main stem */
+        .branch-left { width: 100px; height: 250px; left: 130px; top: 200px; z-index: 2; transform: rotate(-25deg); opacity: 0.7; }
+        .branch-right { width: 100px; height: 250px; left: 270px; top: 200px; z-index: 2; transform: rotate(25deg); opacity: 0.7; }
+        .branch-center { width: 70px; height: 200px; left: 215px; top: 180px; z-index: 2; transform: rotate(5deg); opacity: 0.6; }
+
+        /* Background foliage */
+        .foliage-back-l { width: 140px; height: 320px; left: 60px; top: 180px; transform: rotate(-35deg); z-index: 1; opacity: 0.5; }
+        .foliage-back-r { width: 140px; height: 320px; left: 300px; top: 180px; transform: rotate(35deg); z-index: 1; opacity: 0.5; }
+
+        /* --- FLOWER COORDINATES --- */
+        /* Memory Flowers */
+        .daisy-1 { width: 100px; height: 100px; left: 70px; top: 60px; z-index: 16; }
+        .daisy-2 { width: 100px; height: 100px; left: 130px; top: 50px; z-index: 15; }
+        .iris-1 { width: 190px; height: 190px; left: 180px; top: 30px; z-index: 19; }
+        .sunflower-1 { width: 170px; height: 170px; left: 70px; top: 110px; z-index: 18; }
+        .zinnia-1 { width: 130px; height: 130px; left: 230px; top: 130px; z-index: 20; }
+        .carnation-1 { width: 150px; height: 150px; left: 100px; top: 200px; z-index: 17; }
+        .valentine-1 { width: 130px; height: 130px; left: 190px; top: 180px; z-index: 21; }
+        .anemone-1 { width: 130px; height: 130px; left: 240px; top: 220px; z-index: 18; }
+        .orchid-1 { width: 120px; height: 120px; left: 80px; top: 290px; z-index: 16; }
+        .peony-1 { width: 135px; height: 135px; left: 150px; top: 320px; z-index: 18; }
+        .rose-red { width: 125px; height: 125px; left: 210px; top: 300px; z-index: 17; }
+        .rose-orange { width: 110px; height: 110px; left: 270px; top: 270px; z-index: 17; }
+        
+        /* Filler Flowers (No memory attached) */
+        .filler-1 { width: 80px; height: 80px; left: 200px; top: 250px; z-index: 14; opacity: 0.95; } /* Center gap filler */
+        .filler-2 { width: 140px; height: 140px; left: 40px; top: 230px; z-index: 14; opacity: 0.9; } /* Left side fill */
+        .filler-3 { width: 100px; height: 100px; left: 320px; top: 150px; z-index: 14; opacity: 0.9; } /* Right side fill */
+        .filler-4 { width: 60px; height: 60px; left: 160px; top: 160px; z-index: 14; opacity: 0.85; } /* Small center top */
+        .filler-5 { width: 110px; height: 110px; left: 230px; top: 350px; z-index: 14; opacity: 0.95; } /* Lower cluster fill */
+
+        .instructions {
+            margin-top: 15px;
+            text-align: center;
+            color: #8b6f5c;
+            font-size: 1em;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Memory Bouquet</h1>
+    <p class="subtitle">Hover over each bloom to discover the moments that grew our love story</p>
+
+    <div class="bouquet-container">
+        <div class="leaf stem-shadow"><img src="leaf 8.png" alt=""></div>
+        <div class="leaf stem-main"><img src="leaf 8.png" alt=""></div>
+        <div class="leaf branch-left"><img src="leaf 5.png" alt=""></div>
+        <div class="leaf branch-right"><img src="leaf 6.png" alt=""></div>
+        <div class="leaf branch-center"><img src="leaf 7.png" alt=""></div>
+
+        <div class="leaf foliage-back-l"><img src="leaf 7.png" alt=""></div>
+        <div class="leaf foliage-back-r"><img src="leaf 8.png" alt=""></div>
+
+        <div class="flower filler-1"><img src="Code_Generated_Image (5).png" alt=""></div>
+        <div class="flower filler-2"><img src="Code_Generated_Image (6).png" alt=""></div>
+        <div class="flower filler-3"><img src="Code_Generated_Image (8).png" alt=""></div>
+        <div class="flower filler-4"><img src="Code_Generated_Image (2).png" alt=""></div>
+        <div class="flower filler-5"><img src="Code_Generated_Image (3).png" alt=""></div>
+
+        <div class="flower daisy-1" data-has-memory="true">
+            <img src="Code_Generated_Image (7).png" alt="">
+            <div class="memory-label" style="left: 110px; top: -10px;">
+                <div class="date">February 2021</div>
+                <div class="memory-text">First official date hiking in Shenandoah. Sahil called Ava his girlfriend, Ava ran down the mountain because she thought she saw a bear.</div>
+            </div>
+        </div>
+
+        <div class="flower daisy-2" data-has-memory="true">
+            <img src="Code_Generated_Image (8).png" alt="">
+            <div class="memory-label" style="left: 110px; top: -10px;">
+                <div class="date">October 2021</div>
+                <div class="memory-text">Sahil meets the Mehras in DC for the first time.</div>
+            </div>
+        </div>
+
+        <div class="flower sunflower-1" data-has-memory="true">
+            <img src="Code_Generated_Image (10).png" alt="">
+            <div class="memory-label" style="left: 140px; top: 20px;">
+                <div class="date">February 2022</div>
+                <div class="memory-text">Ava visits Cville for our 1-year anniversary; we do rooftop cocktails at a hotel on the corner at sunset, and play chess.</div>
+            </div>
+        </div>
+
+        <div class="flower iris-1" data-has-memory="true">
+            <img src="Code_Generated_Image (9).png" alt="">
+            <div class="memory-label" style="right: 180px; top: 30px;">
+                <div class="date">September 2025</div>
+                <div class="memory-text">Moved to NYC together! Scoped out our new neighbourhood and took lots of walks in the park.</div>
+            </div>
+        </div>
+
+        <div class="flower valentine-1" data-has-memory="true">
+            <img src="Code_Generated_Image.png" alt="">
+            <div class="memory-label" style="left: 140px; top: -50px;">
+                <div class="date">February 2026</div>
+                <div class="memory-text">Our first valentines day together, as a married couple :)</div>
+            </div>
+        </div>
+
+        <div class="flower zinnia-1" data-has-memory="true">
+            <img src="Code_Generated_Image (7).png" alt="">
+            <div class="memory-label" style="right: 140px; top: 10px;">
+                <div class="date">July 2024</div>
+                <div class="memory-text">Canada trip together over the summer - lots of outdoor climbing, bear-seeking, and taking in the woods.</div>
+            </div>
+        </div>
+
+        <div class="flower carnation-1" data-has-memory="true">
+            <img src="Code_Generated_Image (6).png" alt="">
+            <div class="memory-label" style="left: 140px; top: 10px;">
+                <div class="date">May 2022</div>
+                <div class="memory-text">Sahil graduates! Ava's first weekend with the Parikhs.</div>
+            </div>
+        </div>
+
+        <div class="flower anemone-1" data-has-memory="true">
+            <img src="Code_Generated_Image (5).png" alt="">
+            <div class="memory-label" style="right: 120px; top: 10px;">
+                <div class="date">November 2024</div>
+                <div class="memory-text">Sahil proposes! On a beautiful monsoon evening in Sri Lanka, after which we went surfing and were generally giddy.</div>
+            </div>
+        </div>
+
+        <div class="flower orchid-1" data-has-memory="true">
+            <img src="Code_Generated_Image (2).png" alt="">
+            <div class="memory-label" style="left: 110px; top: 10px;">
+                <div class="date">October 2024</div>
+                <div class="memory-text">Sahil hangs out in India, meeting the Bombay friends and fam; doing the big Goa trip, and visiting Lucknow with Abeer.</div>
+            </div>
+        </div>
+
+        <div class="flower rose-red" data-has-memory="true">
+            <img src="Code_Generated_Image (3).png" alt="">
+            <div class="memory-label" style="right: 110px; top: 10px;">
+                <div class="date">November 2025</div>
+                <div class="memory-text">Sahil and Ava are married! Amal smuggled Malvika into the club without an ID, and we had a beautiful court wedding in the Monroe foliage.</div>
+            </div>
+        </div>
+
+        <div class="flower peony-1" data-has-memory="true">
+            <img src="Code_Generated_Image (4).png" alt="">
+            <div class="memory-label" style="left: 120px; top: 10px;">
+                <div class="date">November 2025</div>
+                <div class="memory-text">The court ceremony was perfect. The mayor was funny.</div>
+            </div>
+        </div>
+
+        <div class="flower rose-orange" data-has-memory="true">
+            <img src="Code_Generated_Image (11).png" alt="">
+            <div class="memory-label" style="right: 110px; top: 10px;">
+                <div class="date">July 2023</div>
+                <div class="memory-text">Utah trip where we hiked the narrows and saw dino fossils.</div>
+            </div>
+        </div>
+    </div>
+
+    <p class="instructions">✨ Hover over each bloom to discover the moments that grew our love story ✨</p>
+
+</body>
+</html>
